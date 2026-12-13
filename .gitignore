@@ -6,3 +6,6 @@
 # Stimme fuer gen_audio.py (gross)
 tools/*.onnx
 tools/*.onnx.json
+# Claude-Notizen nur lokal
+CLAUDE.md
+CLAUDE.privat.md
