@@ -1,0 +1,8 @@
+# Buchseiten nicht ins Repository (urheberrechtlich geschuetzt)
+*.jpg
+*.jpeg
+*.png
+*.heic
+# Stimme fuer gen_audio.py (gross)
+tools/*.onnx
+tools/*.onnx.json
