@@ -76,6 +76,11 @@ claude-share{--claude-color:#fff;--claude-background:rgba(255,255,255,.16)}
 .gh{display:flex;align-items:center;gap:10px;font-size:20px;margin:22px 0 10px}
 .gh span{flex:1}
 .gh button{background:var(--soft);font-size:14px;min-height:40px;padding:0 14px;font-family:Nunito,sans-serif}
+.prb{display:grid;gap:12px;padding-bottom:10px}
+.prb h2,.prb p{margin:0}
+#mgBox{display:grid;gap:8px}
+#mgBox .bar i{background:var(--gold)}
+.play{width:100%;background:var(--gold);color:#3a2a00;font-size:19px;min-height:56px}
 .units{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .unit{width:100%;text-align:start;background:var(--soft);border-radius:18px;padding:12px 14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;align-items:center;border:2px solid transparent}
 .unit .chk{grid-row:1/4;width:28px;height:28px;border-radius:8px;border:2px solid var(--line);background:var(--card);display:grid;place-items:center;font-weight:800;color:#fff}
@@ -133,6 +138,14 @@ claude-share{--claude-color:#fff;--claude-background:rgba(255,255,255,.16)}
     <span class="bar"><i id="zBar" style="width:0"></i></span>
     <div class="meta" id="zNext"></div>
   </div></div>
+
+  <div class="wrap sec prb">
+    <h2>Problemwörter</h2>
+    <p class="meta" id="prTxt"></p>
+    <button class="go" id="goProb">Problemwörter üben</button>
+    <div id="mgBox"><span class="bar"><i id="mgBar" style="width:0"></i></span><p class="meta" id="mgTxt"></p>
+    <button class="play" id="mgPlay">Minispiel spielen</button></div>
+  </div>
 
   <div class="wrap sec" style="padding-top:4px">
     <div id="unitList"></div>
@@ -242,6 +255,8 @@ claude-share{--claude-color:#fff;--claude-background:rgba(255,255,255,.16)}
       <p id="doneLvl"></p>
       <p id="doneZock"></p>
     </div>
+    <p class="pv" id="doneMg" style="margin-top:16px" hidden></p>
+    <button class="play" id="donePlay" style="margin-top:10px" hidden>Minispiel spielen</button>
     <div class="sec" id="wrongBox">
       <h2>Die üben wir bald nochmal</h2>
       <ul class="wl" id="wrongList"></ul>
@@ -250,6 +265,41 @@ claude-share{--claude-color:#fff;--claude-background:rgba(255,255,255,.16)}
       <button class="go" id="again" style="flex:1">Nochmal üben</button>
       <button class="ghost" id="home2" style="flex:1">Zur Übersicht</button>
     </div>
+  </div>
+</section>
+
+<!-- MINISPIEL -->
+<style>
+.stage{position:relative;border-radius:22px;overflow:hidden;border:3px solid var(--blue);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.stage canvas{display:block;width:100%;aspect-ratio:360/400}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pick button{background:var(--soft);border:2px solid var(--line);min-height:96px;padding:12px;font-size:17px}
+.pick small{display:block;color:var(--mute);font-weight:700;margin-top:4px}
+.mgs{display:flex;justify-content:space-between;gap:12px;font-weight:800;margin:0 0 8px;white-space:nowrap}
+.mgs span:first-child{overflow:hidden;text-overflow:ellipsis}
+.ov{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;padding:20px;background:rgba(18,21,48,.72);color:#fff;font-weight:700}
+.ov .big{font-size:32px}
+.ov p{margin:0}
+</style>
+<section id="play" hidden>
+  <div class="wrap" style="padding-bottom:24px">
+    <div class="qtop">
+      <button class="x" id="mgQuit" aria-label="Beenden">×</button>
+      <div class="qbar"><i id="mgTimeBar" style="width:100%;background:var(--gold)"></i></div>
+      <span class="qn" id="mgTime">4:00</span>
+    </div>
+    <div id="mgPickBox"><h2 style="margin:8px 0 12px">Such dir ein Spiel aus</h2><div class="pick" id="mgPick"></div></div>
+    <div id="mgStageBox" hidden>
+      <p class="mgs"><span id="mgInfo"></span><span id="mgScore"></span></p>
+      <div class="stage" id="stage">
+        <canvas id="mgCanvas"></canvas>
+        <div class="ov" id="mgOv"><div class="big" id="mgH"></div><p id="mgP"></p></div>
+      </div>
+      <p class="hint" id="mgHelp" style="margin-top:12px"></p>
+      <button class="ghost" id="mgOther" style="margin-top:14px;width:100%">Anderes Spiel</button>
+    </div>
+    <p class="hint" style="margin-top:12px">Die gespielte Zeit geht von deiner Zockzeit ab. Beim Aussuchen und in Pausen läuft die Uhr nicht.</p>
+    <button class="go" id="mgBack" style="margin-top:14px;width:100%">Zur Übersicht</button>
   </div>
 </section>
 
@@ -305,6 +355,14 @@ claude-share{--claude-color:#fff;--claude-background:rgba(255,255,255,.16)}
         <div class="inl">Für <input id="rLearn" type="number" inputmode="numeric" min="1" max="180" aria-label="Lernminuten"> Min Lernen gibt es <input id="rGame" type="number" inputmode="numeric" min="1" max="240" aria-label="Zockminuten"> Min Zockzeit</div>
         <button class="ghost" id="rSave" style="background:var(--card)">Regel speichern</button>
         <p class="hint">Gezählt wird nur aktive Lernzeit: Die App muss im Vordergrund sein, und nach 45 Sekunden ohne Eingabe hält die Uhr an.</p>
+      </div>
+      <div class="pbox">
+        <h3>Minispiel</h3>
+        <div class="btns" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button data-mgon="1">An</button><button data-mgon="0">Aus</button></div>
+        <div class="inl">Nach <input id="mgNeedIn" type="number" inputmode="numeric" min="1" max="20" aria-label="Runden Problemwörter"> Runden Problemwörter <input id="mgMinIn" type="number" inputmode="numeric" min="1" max="30" aria-label="Spielminuten"> Min spielen</div>
+        <button class="ghost" id="mgSave" style="background:var(--card)">Speichern</button>
+        <div class="pv" id="mgMsg"></div>
+        <p class="hint">Eine Runde zählt, wenn sie ganz gespielt wurde und mindestens die Hälfte der Wörter beim ersten Versuch richtig oder fast richtig war. Die gespielte Zeit wird vom Zockzeit-Guthaben abgezogen. Ohne Guthaben kann nicht gespielt werden.</p>
       </div>
       <div class="pbox">
         <h3>Die letzten 7 Tage</h3>
@@ -431,6 +489,7 @@ claude-share{--claude-color:#fff;--claude-background:rgba(255,255,255,.16)}
 </main>
 
 <script src="words.js"></script>
+<script src="games.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -447,7 +506,7 @@ if(!['ed','de','mix'].includes(dir))dir='ed';
 if(!['easy','expert'].includes(mode))mode='easy';
 if(!['type','speak'].includes(method))method='type';
 if(typeof pts!=='number')pts=0;
-const G0={bank:0,credit:0,learnMin:30,gameMin:60,pin:'',log:[],daily:{}};
+const G0={bank:0,credit:0,learnMin:30,gameMin:60,pin:'',log:[],daily:{},mgOn:true,mgNeed:3,mgMin:4,mgDone:0,mgLeft:0,mgSec:0,mgBest:{}};
 let order=load('order','even');if(!['even','smart'].includes(order))order='even';
 let G=load('game',null);G={...G0,...(G&&typeof G==='object'?G:{})};
 const saveG=()=>store('game',G);
@@ -570,7 +629,7 @@ if(window.claude&&typeof claude.use==='function'){
 }
 
 /* ---------- views ---------- */
-const views=['home','quiz','done','add','set','papa','stat'];
+const views=['home','quiz','done','add','set','papa','stat','play'];
 const show=v=>{views.forEach(id=>$('#'+id).hidden=id!==v);window.scrollTo(0,0)};
 function streak(){let n=0;const d=new Date();if(!days.includes(ymd(d)))d.setDate(d.getDate()-1);while(days.includes(ymd(d))){n++;d.setDate(d.getDate()-1)}return n}
 const level=p=>Math.floor(p/LV)+1;
@@ -622,7 +681,7 @@ function renderHome(){
  $('#methodInfo').hidden=method!=='speak';
  const s=streak();$('#streak').textContent=s===1?'1 Tag':s+' Tage';
  $('#lvl').textContent='Level '+level(pts);$('#pts').textContent=pts+' Punkte';$('#lvlBar').style.width=(pts%LV/LV*100)+'%';
- renderZock();
+ renderZock();renderProb();
 }
 
 /* ---------- learning time ---------- */
@@ -643,7 +702,7 @@ window.addEventListener('pagehide',saveG);
 {const keep=new Set(Array.from({length:60},(_,i)=>{const d=new Date();d.setDate(d.getDate()-i);return ymd(d)}));for(const k of Object.keys(G.daily))if(!keep.has(k))delete G.daily[k]}
 
 /* ---------- session ---------- */
-let Q=[],qi=0,cur=null,answered=false,firstOk=0,firstTotal=0,wrong=[],lastF=null,sPts=0,combo=0,bestCombo=0,lvlStart=1,zStart=0;
+let Q=[],qi=0,cur=null,answered=false,firstOk=0,firstTotal=0,wrong=[],fair=0,lastF=null,sPts=0,combo=0,bestCombo=0,lvlStart=1,zStart=0;
 const wordsIn=f=>{const ws=allWords();if(!f)return ws;if(f.ids)return ws.filter(w=>f.ids.has(w.id));if(f.secs)return ws.filter(w=>f.secs.has(w.sec));return ws};
 const asked=s=>s?(s.q??s.n??0):0;
 const okc=s=>s?(s.ok??Math.max(0,asked(s)-(s.bad||0))):0;
@@ -658,7 +717,22 @@ function buildEven(f){
  const q=[...miss,...rest.slice(0,Math.max(0,MAX-miss.length))];
  return shuffle(q.map(c=>({w:c.w,d:c.d,again:false})));
 }
+/* Problemwörter-Runde: am längsten nicht geübte zuerst, bis PMIN aufgefüllt mit den wackeligsten anderen Wörtern */
+const PMIN=10;
+function buildProb(){
+ const xs=shuffle(allWords().map(wstat)),rank={work:0,new:1,sure:2};
+ const pr=xs.filter(x=>x.st==='prob').sort((a,b)=>a.last-b.last).slice(0,MAX);
+ const fill=xs.filter(x=>x.st!=='prob').sort((a,b)=>rank[a.st]-rank[b.st]||a.r-b.r).slice(0,Math.max(0,PMIN-pr.length));
+ const ratio=s=>asked(s)?okc(s)/asked(s):1;
+ return shuffle([...pr,...fill].map(x=>{
+  /* die Richtung abfragen, die Probleme macht, egal welche Richtung eingestellt ist */
+  const cs=(method==='speak'?['de']:['ed','de']).map(d=>({w:x.w,d,s:prog[x.w.id+'>'+d]})).filter(c=>c.s).sort((a,b)=>a.s.box-b.s.box||ratio(a.s)-ratio(b.s));
+  const c=cs[0]||pickDir(dirs().map(d=>({w:x.w,d,s:null})));
+  return{w:c.w,d:c.d,again:false};
+ }));
+}
 function build(f){
+ if(f&&f.prob)return buildProb();
  if(f&&f.ids)return shuffle(cardsFor(f).map(x=>pickDir(x.cs)).map(c=>({w:c.w,d:c.d,again:false})));
  if(order==='even')return buildEven(f);
  const t=today(),ds=dirs();let due=[],fresh=[],rest=[];
@@ -676,7 +750,7 @@ function build(f){
 }
 const scopeF=()=>sel.size?{secs:new Set(sel)}:null;
 function start(f){
- lastF=f;Q=build(f);qi=0;firstOk=0;firstTotal=0;wrong=[];sPts=0;combo=0;bestCombo=0;lvlStart=level(pts);zStart=G.credit;
+ lastF=f;Q=build(f);qi=0;firstOk=0;firstTotal=0;wrong=[];fair=0;sPts=0;combo=0;bestCombo=0;lvlStart=level(pts);zStart=G.credit;
  if(!Q.length)return;
  act();show('quiz');card();
 }
@@ -770,7 +844,7 @@ function answer(input){
  record(cur,res);
  if(cur.again)got=0;
  else{
-  firstTotal++;const d=dayRec();d.n++;if(res==='ok'){firstOk++;d.ok++}saveG();
+  firstTotal++;if(r.s>0)fair++;const d=dayRec();d.n++;if(res==='ok'){firstOk++;d.ok++}saveG();
   if(ex){if(res==='ok'){combo++;bestCombo=Math.max(bestCombo,combo);if(combo%5===0)bonus=25}else combo=0}
  }
  if(res==='bad'&&!cur.again){Q.push({...cur,again:true});wrong.push(cur.w)}
@@ -810,8 +884,78 @@ function finish(){
  $('#doneZock').textContent=(zg>0?`+${zg} Min Zockzeit verdient! `:'')+`Noch ${minLeft()} Min lernen bis +${G.gameMin} Min.`;
  $('#wrongBox').hidden=!wrong.length;
  $('#wrongList').innerHTML=wrong.map(w=>`<li><b>${esc(w.en)}</b><span>${esc(w.de)}</span></li>`).join('');
+ countProb();
  saveG();show('done');
 }
+
+/* ---------- Minispiel ---------- */
+/* mgDone = gezählte Runden, mgLeft = freigeschaltete Spielsekunden, mgSec = gespielt, aber noch nicht vom Guthaben abgebucht */
+const mgReady=()=>G.mgOn&&typeof MiniGames!=='undefined';
+const mgAvail=()=>Math.max(0,Math.min(G.mgLeft,G.credit*60-G.mgSec));
+const mmss=s=>{s=Math.max(0,Math.ceil(s-.02));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const rounds=n=>n===1?'1 Runde':n+' Runden';
+function renderProb(){
+ const n=allWords().filter(w=>wstat(w).st==='prob').length;
+ $('#prTxt').textContent=n>=PMIN?`${n} Wörter klappen noch nicht gut. Übe sie gezielt.`:n?`${n===1?'1 Wort klappt':n+' Wörter klappen'} noch nicht gut. Die Runde wird mit anderen Wörtern aufgefüllt, die du noch nicht sicher kannst.`:'Super, gerade keine Problemwörter! Die Runde nimmt Wörter, die du noch nicht sicher kannst.';
+ $('#mgBox').hidden=!mgReady();
+ const open=G.mgLeft>0,av=mgAvail(),left=Math.max(1,G.mgNeed-G.mgDone);
+ $('#mgBar').style.width=(open?100:Math.min(100,G.mgDone/G.mgNeed*100))+'%';
+ $('#mgTxt').textContent=!open?`Noch ${rounds(left)} Problemwörter bis zum Minispiel (${G.mgMin} Min)`:av>0?`Minispiel freigeschaltet: ${mmss(av)} Min. Die Spielzeit geht von deiner Zockzeit ab.`:`Minispiel freigeschaltet, aber du hast noch kein Zockzeit-Guthaben. Noch ${minLeft()} Min lernen.`;
+ $('#mgPlay').hidden=av<=0;
+}
+function countProb(){
+ const m=$('#doneMg'),b=$('#donePlay'),isP=!!(lastF&&lastF.prob)&&mgReady();
+ m.hidden=!isP;b.hidden=true;if(!isP)return;
+ if(fair*2<firstTotal){m.textContent='Diese Runde zählt noch nicht fürs Minispiel: Mindestens die Hälfte muss beim ersten Versuch richtig oder fast richtig sein.';return}
+ G.mgDone++;
+ if(G.mgDone>=G.mgNeed){G.mgDone=0;G.mgLeft=G.mgMin*60}
+ if(G.mgLeft>0){const av=mgAvail();b.hidden=av<=0;m.textContent=av>0?`Minispiel freigeschaltet! Du darfst ${mmss(av)} Min spielen.`:`Minispiel freigeschaltet! Du brauchst aber erst Zockzeit-Guthaben: noch ${minLeft()} Min lernen.`}
+ else m.textContent=`Runde zählt! Noch ${rounds(G.mgNeed-G.mgDone)} Problemwörter bis zum Minispiel.`;
+}
+/* ganze Minuten abbuchen, der Rest zählt beim nächsten Spiel mit */
+function settle(){
+ const m=Math.min(G.credit,Math.floor((G.mgSec+.02)/60));
+ if(m>0){G.credit-=m;G.mgSec=Math.max(0,G.mgSec-m*60);G.log.unshift({ts:Date.now(),type:'play',min:m});G.log=G.log.slice(0,80)}
+ saveG();
+}
+let game=null,gid='',overAt=0,mgSaved=0,paused=false;
+const overlay=(h,p)=>{$('#mgH').textContent=h;$('#mgP').textContent=p;$('#mgOv').hidden=false};
+const setTxt=(q,t)=>{const e=$(q);if(e.textContent!==t)e.textContent=t};
+function renderTime(){const av=mgAvail();setTxt('#mgTime',mmss(av));$('#mgTimeBar').style.width=Math.min(100,av/(G.mgMin*60)*100)+'%';if(gid){setTxt('#mgInfo',game.info());setTxt('#mgScore',game.score()+' Punkte')}}
+function best(s){const o=G.mgBest[gid]||0,rec=s>o;if(rec)G.mgBest={...G.mgBest,[gid]:s};return `${s} Punkte · ${rec?'Neuer Rekord!':'Rekord: '+o}`}
+/* kurze englische Wörter für den Bücherwurm, schon geübte bevorzugt */
+let wormW=[];
+function pickWords(){const ws=allWords().filter(w=>/^[a-z]{3,7}$/.test(w.en)),k=ws.filter(w=>prog[w.id+'>ed']||prog[w.id+'>de']);wormW=k.length>=10?k:ws}
+function openPick(){
+ if(game)game.pause();paused=false;gid='';
+ $('#mgPick').innerHTML=MiniGames.list.map(g=>`<button data-game="${g.id}">${esc(g.name)}<small>Rekord: ${G.mgBest[g.id]||0}</small></button>`).join('');
+ $('#mgPickBox').hidden=false;$('#mgStageBox').hidden=true;renderTime();
+}
+function openGame(){if(!mgReady()||mgAvail()<=0)return;pickWords();show('play');openPick()}
+function pickGame(id){
+ if(mgAvail()<.01)return;
+ if(!game)game=MiniGames.engine($('#mgCanvas'),{
+  words:()=>wormW,
+  onTick(dt){
+   const d=Math.min(dt,mgAvail());G.mgLeft-=d;G.mgSec+=d;
+   if(G.mgLeft<.01)G.mgLeft=0;
+   renderTime();
+   if(mgAvail()<.01){game.pause();overlay('Zeit ist um!',best(game.score()));settle()}
+   else if(Date.now()-mgSaved>3000){mgSaved=Date.now();saveG()}
+  },
+  onOver(s){overAt=Date.now();overlay('Autsch!',best(s)+' · Tippe für einen neuen Versuch');saveG()}
+ });
+ const g=MiniGames.list.find(x=>x.id===id);gid=id;paused=false;
+ $('#mgPickBox').hidden=true;$('#mgStageBox').hidden=false;$('#mgHelp').textContent=g.info;
+ game.load(id);renderTime();overlay(g.name,'Tippe zum Starten');
+}
+function tapGame(){
+ if(!game||!gid||$('#play').hidden)return;
+ if(game.running){game.tap();return}
+ if(mgAvail()<.01||Date.now()-overAt<600)return;
+ $('#mgOv').hidden=true;if(paused)game.resume();else game.start();paused=false;
+}
+function closeGame(){if(game)game.pause();gid='';settle();goHome()}
 
 /* ---------- papa ---------- */
 let unlocked=false;
@@ -831,14 +975,14 @@ function pinSubmit(e){
 const WD=['So','Mo','Di','Mi','Do','Fr','Sa'];
 const fmtD=d=>`${WD[d.getDay()]} ${d.getDate()}.${d.getMonth()+1}.`;
 function renderPapa(){
- renderOrder();
+ renderOrder();renderMgSet();
  $('#pCredit').textContent=G.credit+' Min';
  $('#rLearn').value=G.learnMin;$('#rGame').value=G.gameMin;
  const rows=[];let mx=1;
  for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const r=G.daily[ymd(d)]||{s:0,n:0,ok:0};mx=Math.max(mx,r.s);rows.push([d,r])}
  $('#pDays').innerHTML=rows.map(([d,r])=>`<li><span>${fmtD(d)}</span><span class="bar"><i style="width:${r.s/mx*100}%"></i></span><span>${Math.floor(r.s/60)} Min · ${r.n?Math.round(r.ok/r.n*100)+' % richtig':'–'}</span></li>`).join('');
- const T={earn:'Verdient',redeem:'Eingelöst',bonus:'Bonus'};
- $('#pLog').innerHTML=G.log.slice(0,12).map(l=>{const d=new Date(l.ts);return `<li><span>${fmtD(d)} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} · ${T[l.type]||''}</span><b>${l.type==='redeem'?'−':'+'}${+l.min} Min</b></li>`}).join('')||'<li>Noch keine Einträge.</li>';
+ const T={earn:'Verdient',redeem:'Eingelöst',bonus:'Bonus',play:'Minispiel'};
+ $('#pLog').innerHTML=G.log.slice(0,12).map(l=>{const d=new Date(l.ts);return `<li><span>${fmtD(d)} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} · ${T[l.type]||''}</span><b>${l.type==='redeem'||l.type==='play'?'−':'+'}${+l.min} Min</b></li>`}).join('')||'<li>Noch keine Einträge.</li>';
 }
 function redeem(m){
  if(!unlocked)return;m=Math.round(+m);
@@ -853,6 +997,15 @@ function bonusMin(m){
  $('#pMsg').textContent=`${m} Min Bonus gutgeschrieben.`;renderPapa();
 }
 
+function renderMgSet(){
+ document.querySelectorAll('[data-mgon]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.mgon==='1')===!!G.mgOn));
+ $('#mgNeedIn').value=G.mgNeed;$('#mgMinIn').value=G.mgMin;$('#mgMsg').textContent='';
+}
+function saveMg(){
+ if(!unlocked)return;const n=Math.round(+$('#mgNeedIn').value),m=Math.round(+$('#mgMinIn').value);
+ if(!(n>=1&&n<=20&&m>=1&&m<=30)){$('#mgMsg').textContent='1–20 Runden, 1–30 Min.';return}
+ G.mgNeed=n;G.mgMin=m;G.mgLeft=Math.min(G.mgLeft,m*60);saveG();renderMgSet();$('#mgMsg').textContent=`Neue Regel: ${rounds(n)} Problemwörter = ${m} Min Minispiel.`;
+}
 function renderOrder(){
  document.querySelectorAll('[data-order]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.order===order));
  $('#orderInfo').textContent=order==='even'?'Gleichmäßig: Jede Runde nimmt die Wörter, die bisher am seltensten abgefragt wurden. So kommen alle Vokabeln gleich oft dran. Kürzlich falsch beantwortete Wörter (bis zu 5) kommen zusätzlich wieder.':'Karteikasten: Neue und falsch beantwortete Wörter kommen oft, sichere Wörter nur noch in größer werdenden Abständen.';
@@ -969,6 +1122,32 @@ $('#next').addEventListener('click',next);
 $('#qspk').addEventListener('click',()=>say(cur.w.en));
 $('#fbSpk').addEventListener('click',()=>say(cur.w.en));
 $('#quit').addEventListener('click',()=>{saveG();goHome()});
+$('#goProb').addEventListener('click',()=>start({prob:true}));
+$('#mgPlay').addEventListener('click',openGame);$('#donePlay').addEventListener('click',openGame);
+$('#mgQuit').addEventListener('click',closeGame);$('#mgBack').addEventListener('click',closeGame);
+$('#mgPick').addEventListener('click',e=>{const b=e.target.closest('[data-game]');if(b)pickGame(b.dataset.game)});
+$('#mgOther').addEventListener('click',()=>{saveG();openPick()});
+{
+ const st=$('#stage');let ox=0,oy=0,down=false;
+ const pt=e=>{const r=st.getBoundingClientRect();game.point((e.clientX-r.left)/r.width)};
+ st.addEventListener('pointerdown',e=>{e.preventDefault();down=true;ox=e.clientX;oy=e.clientY;try{st.setPointerCapture(e.pointerId)}catch(x){}tapGame();if(game)pt(e)});
+ st.addEventListener('pointermove',e=>{
+  if(!down||!game||!game.running)return;pt(e);
+  const dx=e.clientX-ox,dy=e.clientY-oy;if(gid==='ball'||Math.max(Math.abs(dx),Math.abs(dy))<18)return;
+  if(Math.abs(dx)>Math.abs(dy))game.dir(Math.sign(dx),0);else game.dir(0,Math.sign(dy));
+  ox=e.clientX;oy=e.clientY;
+ });
+ ['pointerup','pointercancel'].forEach(n=>st.addEventListener(n,()=>down=false));
+ st.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
+}
+document.addEventListener('keydown',e=>{
+ if($('#play').hidden||!gid)return;
+ const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+ if(d){e.preventDefault();game.dir(...d)}else if(e.code==='Space'&&!e.repeat){e.preventDefault();tapGame()}
+});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'&&game&&game.running){game.pause();paused=true;overlay('Pause','Tippe zum Weiterspielen');saveG()}});
+document.querySelectorAll('[data-mgon]').forEach(b=>b.addEventListener('click',()=>{if(!unlocked)return;G.mgOn=b.dataset.mgon==='1';saveG();renderMgSet()}));
+$('#mgSave').addEventListener('click',saveMg);
 $('#again').addEventListener('click',()=>start(lastF));
 $('#home2').addEventListener('click',goHome);
 $('#toAdd').addEventListener('click',()=>{renderAdd();show('add')});
@@ -995,6 +1174,7 @@ $('#mine').addEventListener('click',e=>{const b=e.target.closest('[data-del]');i
 $('#copyCode').addEventListener('click',copyCode);
 $('#restore').addEventListener('click',restore);
 
+settle();
 renderHome();
 }
 </script>

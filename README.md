@@ -1,11 +1,12 @@
 # Vokabeltrainer Englisch (Access Baden-Württemberg 1)
 
-Web-App ohne Server und ohne Build-Schritt: drei Dateien, die GitHub Pages direkt ausliefert.
+Web-App ohne Server und ohne Build-Schritt: vier Dateien, die GitHub Pages direkt ausliefert.
 
 | Datei | Inhalt |
 |---|---|
 | `index.html` | die komplette App (HTML, CSS, JavaScript) |
 | `words.js` | alle Vokabeln (`BOOK`) und die Kapitel-Zuordnung (`SECTS`, `SECT_STARTS`) |
+| `games.js` | vier Minispiele (Belohnung nach Problemwörter-Runden) |
 | `audio.json` | Aufnahmen als MP3 (Base64), Schlüssel = englischer Text aus `words.js` |
 | `tools/gen_audio.py` | erzeugt Aufnahmen für neue Vokabeln (Piper, Stimme „Jenny“) |
 
