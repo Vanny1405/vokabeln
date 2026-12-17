@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Vokabeltrainer Englisch</title>
-<meta name="claude:search" content="Ein Englisch-Vokabeltrainer für Schüler der 5. Klasse im Stil einer Handy-App, mit den Vokabeln aus Welcome und Unit 1. Man sieht ein Wort, tippt oder spricht die Übersetzung und bekommt sofort Rückmeldung mit Aussprache. Zwei Modi (Einfach und Experte), Punkte und Level, ein Zockzeit-Konto, auf dem Lernzeit in Spielzeit umgerechnet wird, und ein Eltern-Bereich mit PIN. Ähnlich wie Karteikarten-Apps oder phase6.">
+<meta name="claude:search" content="Ein Englisch-Vokabeltrainer für Schüler der 5. Klasse im Stil einer Handy-App, mit den Vokabeln aus Welcome und den Units 1 bis 4. Man sieht ein Wort, tippt oder spricht die Übersetzung und bekommt sofort Rückmeldung mit Aussprache. Zwei Modi (Einfach und Experte), Punkte und Level, ein Zockzeit-Konto, auf dem Lernzeit in Spielzeit umgerechnet wird, und ein Eltern-Bereich mit PIN. Ähnlich wie Karteikarten-Apps oder phase6.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Vokabeln">
@@ -80,6 +80,12 @@ claude-share{--claude-color:#fff;--claude-background:rgba(255,255,255,.16)}
 .prb h2,.prb p{margin:0}
 #mgBox{display:grid;gap:8px}
 #mgBox .bar i{background:var(--gold)}
+.ahead{width:100%;background:var(--blue);color:#fff;font-size:19px;min-height:56px}
+.tag{display:inline-block;background:var(--goldbg);color:light-dark(#8a5a00,var(--gold));border:1px solid var(--gold);border-radius:8px;padding:0 6px;font-size:12px;font-weight:800;margin-left:6px;vertical-align:2px}
+details.later{margin-top:22px;border:2px dashed var(--line);border-radius:18px;padding:4px 12px 12px}
+details.later>summary{cursor:pointer;font:600 20px/1.2 Fredoka,Nunito,sans-serif;padding:10px 0;list-style-position:inside}
+details.later>summary small{display:block;font:700 14px Nunito,sans-serif;color:var(--mute)}
+details.later .gh{margin-top:6px}
 .play{width:100%;background:var(--gold);color:#3a2a00;font-size:19px;min-height:56px}
 .units{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .unit{width:100%;text-align:start;background:var(--soft);border-radius:18px;padding:12px 14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;align-items:center;border:2px solid transparent}
@@ -147,6 +153,12 @@ claude-share{--claude-color:#fff;--claude-background:rgba(255,255,255,.16)}
     <button class="play" id="mgPlay">Minispiel spielen</button></div>
   </div>
 
+  <div class="wrap sec prb" id="ahBox">
+    <h2>Vorauslernen</h2>
+    <p class="meta" id="ahTxt"></p>
+    <button class="ahead" id="goAhead">Neuen Stoff vorauslernen</button>
+  </div>
+
   <div class="wrap sec" style="padding-top:4px">
     <div id="unitList"></div>
     <div class="selbar" id="selBar" hidden><span id="selTxt"></span><button class="ghost" id="selClear">Leeren</button><button class="go" id="selGo">Auswahl üben</button></div>
@@ -155,7 +167,7 @@ claude-share{--claude-color:#fff;--claude-background:rgba(255,255,255,.16)}
       <button class="ghost" id="toAdd">Vokabeln hinzufügen</button>
       <button class="ghost" id="toSet">Stimme und Sicherung</button>
     </div>
-    <p class="note">Vokabeln aus Access Baden-Württemberg 1, Welcome und Unit 1. Weitere Units fügst du über „Vokabeln hinzufügen“ ein.</p>
+    <p class="note">Vokabeln aus Access Baden-Württemberg 1, Welcome und Units 1 bis 4. Eigene Units fügst du über „Vokabeln hinzufügen“ ein.</p>
   </div>
 </section>
 
@@ -346,6 +358,15 @@ claude-share{--claude-color:#fff;--claude-background:rgba(255,255,255,.16)}
         <div class="pv" id="pMsg"></div>
       </div>
       <div class="pbox">
+        <h3>Lernstand im Unterricht</h3>
+        <label class="hint" for="uptoSel">Bis zu welchem Abschnitt seid ihr im Unterricht? (Seiten im Schülerbuch)</label>
+        <select id="uptoSel" style="width:100%;font-size:16px;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card)"></select>
+        <div class="inl">Beim Vorauslernen zählt die Lernzeit <select id="ahX" style="font-size:16px;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--card)"><option value="1">1-fach</option><option value="1.5">1,5-fach</option><option value="2">doppelt</option></select> für die Zockzeit, dazu gibt es doppelte Punkte.</div>
+        <button class="ghost" id="uptoSave" style="background:var(--card)">Speichern</button>
+        <div class="pv" id="uptoMsg"></div>
+        <p class="hint">Normale Runden, Problemwörter und die Statistik bleiben beim Stoff bis zu diesem Abschnitt. Alles danach kann freiwillig vorausgelernt werden.</p>
+      </div>
+      <div class="pbox">
         <h3>Abfrage</h3>
         <div class="btns" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button data-order="even">Gleichmäßig</button><button data-order="smart">Karteikasten</button></div>
         <p class="hint" id="orderInfo"></p>
@@ -506,7 +527,7 @@ if(!['ed','de','mix'].includes(dir))dir='ed';
 if(!['easy','expert'].includes(mode))mode='easy';
 if(!['type','speak'].includes(method))method='type';
 if(typeof pts!=='number')pts=0;
-const G0={bank:0,credit:0,learnMin:30,gameMin:60,pin:'',log:[],daily:{},mgOn:true,mgNeed:3,mgMin:4,mgDone:0,mgLeft:0,mgSec:0,mgBest:{}};
+const G0={bank:0,credit:0,learnMin:30,gameMin:60,pin:'',log:[],daily:{},mgOn:true,mgNeed:3,mgMin:4,mgDone:0,mgLeft:0,mgSec:0,mgBest:{},upto:'u1c38',aheadX:1.5};
 let order=load('order','even');if(!['even','smart'].includes(order))order='even';
 let G=load('game',null);G={...G0,...(G&&typeof G==='object'?G:{})};
 const saveG=()=>store('game',G);
@@ -642,27 +663,33 @@ function renderZock(){
  $('#zNext').textContent=`Noch ${minLeft()} Min lernen bis +${G.gameMin} Min Zockzeit · heute gelernt: ${m} Min`;
  $('#qz').textContent=`Zockzeit: noch ${minLeft()} Min lernen bis +${G.gameMin} Min`;
 }
+/* Lernstand: G.upto = letzter Abschnitt aus dem Unterricht, alles danach ist „Vorauslernen“ (Bonus) */
+let AH=new Set();
+function aheadIds(secs){const i=secs.findIndex(x=>x.id===G.upto),a=new Set();if(i<0)return a;for(const x of secs.slice(i+1))if(!x.id.startsWith('c:'))a.add(x.id);return a}
+const isAhead=c=>!!(c&&c.w&&AH.has(c.w.sec));
+const secLabel=x=>`${shortG(x.group)}${x.chap!==x.group?' · '+x.chap:''} · ${x.p}`;
+const fmtX=x=>x===1?'1-fach':x===2?'doppelt':String(x).replace('.',',')+'-fach';
 function secInfo(sec,ds,t){
  let sure=0,tot=0,due=0,nw=0,pr=0;
  for(const w of sec.words){let wd=false,wn=false,wp=false;for(const d of ds){tot++;const s=prog[w.id+'>'+d];if(!s)wn=true;else{wp=true;if(s.box>=3)sure++;if(s.due<=t)wd=true}}if(wd)due++;else if(wn)nw++;if(wp)pr++}
  return{sure,tot,due,nw,pr,p:tot?Math.round(sure/tot*100):0};
 }
 function renderHome(){
- const t=today(),ds=dirs(),secs=sections();
+ const t=today(),ds=dirs(),secs=sections();AH=aheadIds(secs);
  const valid=new Set(secs.map(x=>x.id));for(const id of [...sel])if(!valid.has(id))sel.delete(id);
  const groups=[...new Set(secs.map(x=>x.group))];let dueT=0,newT=0,tw=0;
  $('#unitList').innerHTML='<p class="note" style="margin:0 0 4px">Tippe Abschnitte an, um sie auszuwählen. Die Seitenzahlen sind die Seiten im Schülerbuch.</p>'+groups.map(g=>{
   const gs=secs.filter(x=>x.group===g),chaps=[...new Set(gs.map(x=>x.chap))];
-  const allOn=gs.every(x=>sel.has(x.id));
-  return `<h3 class="gh"><span>${esc(g)}</span><button data-selg="${esc(g)}">${allOn?'Abwählen':'Alle wählen'}</button></h3>`+chaps.map(c=>{
+  const allOn=gs.every(x=>sel.has(x.id)),later=gs.every(x=>AH.has(x.id));
+  return (later?`<details class="later"${gs.some(x=>sel.has(x.id))?' open':''}><summary>${esc(g)}<small>Noch nicht im Unterricht – zum Vorauslernen, doppelte Punkte</small></summary>`:'')+`<h3 class="gh"><span>${esc(g)}</span><button data-selg="${esc(g)}">${allOn?'Abwählen':'Alle wählen'}</button></h3>`+chaps.map(c=>{
    const cs=gs.filter(x=>x.chap===c),cOn=cs.every(x=>sel.has(x.id));
    const head=c!==g?`<div class="ch"><h4>${esc(c)}</h4><button data-selc="${esc(g)}|${esc(c)}">${cOn?'Abwählen':'Alle wählen'}</button></div>`:'';
-   return head+`<ul class="units">${cs.map(x=>{const i=secInfo(x,ds,t),inScope=!sel.size||sel.has(x.id);if(inScope){dueT+=i.due;newT+=i.nw;tw+=x.words.length}
-    return `<li><button class="unit" data-s="${esc(x.id)}" aria-pressed="${sel.has(x.id)}"><span class="chk"></span><span class="un">${esc(x.p)}</span><span class="bar"><i style="width:${i.p}%"></i></span><span class="meta">${x.words.length} Wörter · ${i.pr} geübt · ${i.p} % sicher${order==='smart'&&i.due?` · ${i.due} fällig`:''}</span></button></li>`}).join('')}</ul>`}).join('')}).join('')||'<p class="note">Noch keine Vokabeln – füge über „Vokabeln hinzufügen“ welche ein.</p>';
+   return head+`<ul class="units">${cs.map(x=>{const i=secInfo(x,ds,t),inScope=sel.size?sel.has(x.id):!AH.has(x.id);if(inScope){dueT+=i.due;newT+=i.nw;tw+=x.words.length}
+    return `<li><button class="unit" data-s="${esc(x.id)}" aria-pressed="${sel.has(x.id)}"><span class="chk"></span><span class="un">${esc(x.p)}${AH.has(x.id)?'<span class="tag">Vorauslernen</span>':''}</span><span class="bar"><i style="width:${i.p}%"></i></span><span class="meta">${x.words.length} Wörter · ${i.pr} geübt · ${i.p} % sicher${order==='smart'&&i.due?` · ${i.due} fällig`:''}</span></button></li>`}).join('')}</ul>`}).join('')+(later?'</details>':'')}).join('')||'<p class="note">Noch keine Vokabeln – füge über „Vokabeln hinzufügen“ welche ein.</p>';
  const selSecs=secs.filter(x=>sel.has(x.id)),selW=selSecs.reduce((a,x)=>a+x.words.length,0);
  $('#selBar').hidden=!sel.size;
  $('#selTxt').textContent=`${sel.size} ${sel.size===1?'Abschnitt':'Abschnitte'} · ${selW} Wörter`;
- $('#scope').textContent=sel.size?`Geübt wird deine Auswahl: ${selSecs.slice(0,4).map(x=>(x.chap!==x.group?x.chap+' ':shortG(x.group)+' ')+x.p).join(', ')}${selSecs.length>4?' …':''}`:'Geübt werden alle Kapitel. Tippe unten Abschnitte an, um nur bestimmte zu üben.';
+ $('#scope').textContent=sel.size?`Geübt wird deine Auswahl: ${selSecs.slice(0,4).map(x=>(x.chap!==x.group?x.chap+' ':shortG(x.group)+' ')+x.p).join(', ')}${selSecs.length>4?' …':''}`:AH.size?`Geübt wird der Stoff aus dem Unterricht bis ${secLabel(secs.find(x=>x.id===G.upto))}. Tippe unten Abschnitte an, um nur bestimmte zu üben.`:'Geübt werden alle Kapitel. Tippe unten Abschnitte an, um nur bestimmte zu üben.';
  if(order==='even'){
   const n=Math.min(MAX,tw);
   $('#dueN').textContent=n;$('#dueTxt').textContent='Wörter in der nächsten Runde – die am seltensten geübten zuerst';$('#goAll').textContent=sel.size?'Auswahl üben':"Los geht's";
@@ -681,7 +708,18 @@ function renderHome(){
  $('#methodInfo').hidden=method!=='speak';
  const s=streak();$('#streak').textContent=s===1?'1 Tag':s+' Tage';
  $('#lvl').textContent='Level '+level(pts);$('#pts').textContent=pts+' Punkte';$('#lvlBar').style.width=(pts%LV/LV*100)+'%';
- renderZock();renderProb();
+ renderZock();renderProb();renderAhead(secs);
+}
+function aheadPool(secs){
+ const out=[];
+ for(const x of secs){if(!AH.has(x.id))continue;for(const w of x.words){const s=wstat(w);if(s.st!=='sure')out.push(s)}if(out.length>=2*MAX)break}
+ return out;
+}
+function renderAhead(secs){
+ const pool=AH.size?aheadPool(secs):[];
+ $('#ahBox').hidden=!pool.length;if(!pool.length)return;
+ const x=secs.find(s=>s.id===pool[0].w.sec);
+ $('#ahTxt').textContent=`Weiter geht's mit ${secLabel(x)}. Beim Vorauslernen gibt es doppelte Punkte, und die Lernzeit zählt ${fmtX(G.aheadX)} für die Zockzeit.`;
 }
 
 /* ---------- learning time ---------- */
@@ -691,7 +729,7 @@ const act=()=>{lastAct=Date.now()};
 const dayRec=()=>{const t=today();return G.daily[t]||(G.daily[t]={s:0,n:0,ok:0})};
 setInterval(()=>{
  if($('#quiz').hidden||document.visibilityState!=='visible'||Date.now()-lastAct>45000)return;
- dayRec().s++;G.bank++;
+ dayRec().s++;G.bank+=isAhead(cur)?(+G.aheadX||1):1;
  const need=Math.max(1,G.learnMin)*60;
  if(G.bank>=need){G.bank-=need;G.credit+=G.gameMin;G.log.unshift({ts:Date.now(),type:'earn',min:G.gameMin});G.log=G.log.slice(0,80);toast(`+${G.gameMin} Min Zockzeit verdient!`);saveG()}
  if(++tick%5===0)saveG();
@@ -722,7 +760,7 @@ const PMIN=10;
 function buildProb(){
  const xs=shuffle(allWords().map(wstat)),rank={work:0,new:1,sure:2};
  const pr=xs.filter(x=>x.st==='prob').sort((a,b)=>a.last-b.last).slice(0,MAX);
- const fill=xs.filter(x=>x.st!=='prob').sort((a,b)=>rank[a.st]-rank[b.st]||a.r-b.r).slice(0,Math.max(0,PMIN-pr.length));
+ const fill=xs.filter(x=>x.st!=='prob'&&!AH.has(x.w.sec)).sort((a,b)=>rank[a.st]-rank[b.st]||a.r-b.r).slice(0,Math.max(0,PMIN-pr.length));
  const ratio=s=>asked(s)?okc(s)/asked(s):1;
  return shuffle([...pr,...fill].map(x=>{
   /* die Richtung abfragen, die Probleme macht, egal welche Richtung eingestellt ist */
@@ -731,8 +769,14 @@ function buildProb(){
   return{w:c.w,d:c.d,again:false};
  }));
 }
+/* Vorauslernen: die nächsten noch nicht sicheren Wörter nach dem Lernstand, die seltensten zuerst */
+function buildAhead(){
+ const pool=aheadPool(sections()).slice(0,2*MAX).sort((a,b)=>a.n-b.n||a.last-b.last).slice(0,MAX);
+ return shuffle(pool.map(x=>{const c=pickDir(dirs().map(d=>({w:x.w,d,s:prog[x.w.id+'>'+d]})));return{w:c.w,d:c.d,again:false}}));
+}
 function build(f){
  if(f&&f.prob)return buildProb();
+ if(f&&f.ahead)return buildAhead();
  if(f&&f.ids)return shuffle(cardsFor(f).map(x=>pickDir(x.cs)).map(c=>({w:c.w,d:c.d,again:false})));
  if(order==='even')return buildEven(f);
  const t=today(),ds=dirs();let due=[],fresh=[],rest=[];
@@ -748,9 +792,9 @@ function build(f){
  if(!q.length){shuffle(rest).sort((a,b)=>a.s.box-b.s.box);q=rest.slice(0,10)}
  return shuffle(q.map(c=>({w:c.w,d:c.d,again:false})));
 }
-const scopeF=()=>sel.size?{secs:new Set(sel)}:null;
+const scopeF=()=>sel.size?{secs:new Set(sel)}:AH.size?{secs:new Set(sections().filter(x=>!AH.has(x.id)).map(x=>x.id))}:null;
 function start(f){
- lastF=f;Q=build(f);qi=0;firstOk=0;firstTotal=0;wrong=[];fair=0;sPts=0;combo=0;bestCombo=0;lvlStart=level(pts);zStart=G.credit;
+ AH=aheadIds(sections());lastF=f;Q=build(f);qi=0;firstOk=0;firstTotal=0;wrong=[];fair=0;sPts=0;combo=0;bestCombo=0;lvlStart=level(pts);zStart=G.credit;
  if(!Q.length)return;
  act();show('quiz');card();
 }
@@ -848,12 +892,13 @@ function answer(input){
   if(ex){if(res==='ok'){combo++;bestCombo=Math.max(bestCombo,combo);if(combo%5===0)bonus=25}else combo=0}
  }
  if(res==='bad'&&!cur.again){Q.push({...cur,again:true});wrong.push(cur.w)}
+ const ahB=isAhead(cur)&&got>0;if(ahB)got*=2;
  got+=bonus;sPts+=got;pts+=got;store('pts',pts);
 
  const fb=$('#fb');fb.className='fb '+view;fb.hidden=false;
  const typed=input.trim();
  $('#fbH').textContent=view==='ok'?(bonus?`Combo ×${combo}!`:PRAISE[Math.random()*PRAISE.length|0]):view==='hint'?'Fast richtig – aber:':view==='almost'?'Fast!':(!typed?'Das ist die Lösung':r.s?'Im Expertenmodus zählt das nicht':'Leider nicht');
- $('#fbPts').hidden=!got;$('#fbPts').textContent='+'+got+(bonus?' Combo-Bonus':sp&&res==='ok'?' inkl. Sprech-Bonus':'');
+ $('#fbPts').hidden=!got;$('#fbPts').textContent='+'+got+(bonus?' Combo-Bonus':ahB?' Vorauslern-Bonus':sp&&res==='ok'?' inkl. Sprech-Bonus':'');
  $('#fbSol').textContent=cur.d==='ed'?`${cur.w.en} = ${cur.w.de}`:`${cur.w.de} = ${cur.w.en}`;
  const il=$('#fbIss');il.innerHTML='';
  for(const k of r.iss){const li=document.createElement('li');li.textContent=MSG[k](r);il.appendChild(li)}
@@ -975,7 +1020,7 @@ function pinSubmit(e){
 const WD=['So','Mo','Di','Mi','Do','Fr','Sa'];
 const fmtD=d=>`${WD[d.getDay()]} ${d.getDate()}.${d.getMonth()+1}.`;
 function renderPapa(){
- renderOrder();renderMgSet();
+ renderOrder();renderMgSet();renderUpto();
  $('#pCredit').textContent=G.credit+' Min';
  $('#rLearn').value=G.learnMin;$('#rGame').value=G.gameMin;
  const rows=[];let mx=1;
@@ -997,6 +1042,16 @@ function bonusMin(m){
  $('#pMsg').textContent=`${m} Min Bonus gutgeschrieben.`;renderPapa();
 }
 
+function renderUpto(){
+ const secs=sections().filter(x=>!x.id.startsWith('c:')),gs=[...new Set(secs.map(x=>x.group))];
+ $('#uptoSel').innerHTML=`<option value=""${G.upto?'':' selected'}>Alles (kein Vorauslernen)</option>`+gs.map(g=>`<optgroup label="${esc(g)}">${secs.filter(x=>x.group===g).map(x=>`<option value="${esc(x.id)}"${x.id===G.upto?' selected':''}>${esc(secLabel(x))}</option>`).join('')}</optgroup>`).join('');
+ $('#ahX').value=String(G.aheadX);$('#uptoMsg').textContent='';
+}
+function saveUpto(){
+ if(!unlocked)return;G.upto=$('#uptoSel').value;G.aheadX=+$('#ahX').value||1;saveG();renderUpto();
+ const x=sections().find(s=>s.id===G.upto);
+ $('#uptoMsg').textContent=x?`Gespeichert: Unterricht bis ${secLabel(x)}. Alles danach ist Vorauslernen.`:'Gespeichert: Alle Vokabeln zählen als Unterrichtsstoff.';
+}
 function renderMgSet(){
  document.querySelectorAll('[data-mgon]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.mgon==='1')===!!G.mgOn));
  $('#mgNeedIn').value=G.mgNeed;$('#mgMinIn').value=G.mgMin;$('#mgMsg').textContent='';
@@ -1023,7 +1078,8 @@ let SW=[];
 const pct=(a,b)=>b?Math.round(a/b*100):0;
 const fmtL=ts=>{if(!ts)return 'noch nie';const d=new Date(ts),t=new Date();return ymd(d)===ymd(t)?'heute':`${d.getDate()}.${d.getMonth()+1}.`};
 function renderStats(){
- const secs=sections();let i=0;SW=[];
+ const all=sections();AH=aheadIds(all);
+ const secs=all.filter(x=>!AH.has(x.id)||x.words.some(w=>prog[w.id+'>ed']||prog[w.id+'>de']));let i=0;SW=[];
  for(const x of secs)for(const w of x.words)SW.push(wstat(w,i++));
  const N=SW.length,cnt={sure:0,work:0,prob:0,new:0};for(const x of SW)cnt[x.st]++;
  const done=N-cnt.new;
@@ -1148,6 +1204,8 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'&&game&&game.running){game.pause();paused=true;overlay('Pause','Tippe zum Weiterspielen');saveG()}});
 document.querySelectorAll('[data-mgon]').forEach(b=>b.addEventListener('click',()=>{if(!unlocked)return;G.mgOn=b.dataset.mgon==='1';saveG();renderMgSet()}));
 $('#mgSave').addEventListener('click',saveMg);
+$('#uptoSave').addEventListener('click',saveUpto);
+$('#goAhead').addEventListener('click',()=>start({ahead:true}));
 $('#again').addEventListener('click',()=>start(lastF));
 $('#home2').addEventListener('click',goHome);
 $('#toAdd').addEventListener('click',()=>{renderAdd();show('add')});

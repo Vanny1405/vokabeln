@@ -20,7 +20,9 @@ ens = list(dict.fromkeys(re.findall(r'\[\s*"((?:[^"\\]|\\.)*)"\s*,\s*"', src)))
 apath = os.path.join(ROOT, 'audio.json')
 audio = json.load(open(apath, encoding='utf-8')) if os.path.exists(apath) else {}
 
-SPECIAL = {"e.g.": "E. G.", "TV": "T. V."}
+SPECIAL = {"e.g.": "E. G.", "TV": "T. V.", "PE": "P. E.", "ICT": "I. C. T.", "4 am": "four A. M.", "4 pm": "four P. M.",
+           "g (gram)": "gram.", "percent (%)": "percent.", "pound (£)": "pound.", "Well, ...": "Well ...",
+           "every day / colour / book": "every day, every colour, every book.", "(to) ring (bell, alarm)": "to ring."}
 def spoken(t):
     if t in SPECIAL: return SPECIAL[t]
     t = re.sub(r'/\.\.\.', '', t); t = re.sub(r'\bsth\b\.?', 'something', t); t = re.sub(r'\bsb\b\.?', 'somebody', t)
